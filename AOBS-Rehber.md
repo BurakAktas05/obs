@@ -1,61 +1,36 @@
-# AÖBS · Teknik Rehber ve Kod Haritası
+# AÖBS · Proje Rehberi
 
-Bu rehber, projenin içinde hangi dosyanın ne işe yaradığını ve not/transkript hesaplamalarının arka planda nasıl çalıştığını sade bir dille özetler. Sunumdan önce projeye hızlıca göz gezdirmek için birebirdir.
+## Çalıştırma Özeti
 
----
+1. `AOBS.sln` dosyasını Visual Studio'da açıp **F5** ile çalıştırabilirsiniz (`.NET Framework 4.7.2` ve Windows Forms).
+2. Veritabanı olmadan bakmak için ana ekranda **Örnek transkripti incele** düğmesi kullanılabilir.
+3. Hazır SQL Server veritabanı için Docker kullanıyorsanız `.\SunumuBaslat.ps1`, Docker olmadan LocalDB kullanıyorsanız `.\YerelOrnekVeriYukle.ps1` çalıştırıp **Veritabanı bağlantısı → Bağlan** diyebilirsiniz.
+4. Kendi boş SQL Server örneğinize (`(localdb)\MSSQLLocalDB` veya `.\SQLEXPRESS`) sıfırdan kurmak için bağlantı penceresindeki **İlk kurulumu yap** düğmesini kullanabilirsiniz.
+5. Form tasarımlarını görmek veya düzenlemek için Çözüm Gezgini'nden `AOBS → Forms → AnaForm.cs` (veya diğer formlar) üzerine çift tıklayıp Designer'ı açabilirsiniz.
 
-## 1. Uygulamayı Hızlıca Tanıma
+## Hesaplama Kuralları
 
-1. `AOBS.sln` dosyasını Visual Studio'da açıp **F5**'e bastığında uygulama başlar. (Proje `.NET Framework 4.7.2` ve klasik Windows Forms kullanır.)
-2. İlk kez incelemek için ana ekrandaki **Örnek transkripti incele** düğmesine basabilirsin. Bu ekran gerçek veritabanına dokunmadan bellek üzerindeki kurmaca bir öğrenci dosyasını (`Ekin Aras`) gerçek hesaplama servislerinden geçirip gösterir.
-3. Gerçek ve kalıcı kayıtlarla çalışmak için iki hazır yolun var:
-   - **Docker kullanıyorsan:** PowerShell'de `.\SunumuBaslat.ps1` çalıştır, ardından uygulamada **Veritabanı bağlantısı → Bağlan** de.
-   - **LocalDB / SQL Express kullanıyorsan:** PowerShell'de `.\YerelOrnekVeriYukle.ps1` çalıştır, ardından uygulamada **Veritabanı bağlantısı → Bağlan** de (`(localdb)\MSSQLLocalDB`).
-   - **Boş bir SQL Server'a sıfırdan kurmak istersen:** **Veritabanı bağlantısı → İlk kurulumu yap** düğmesi `AOBS` veritabanını ve tablolarını otomatik oluşturur.
-4. Tasarımı görmek veya değiştirmek için Çözüm Gezgini'nden **Forms → AnaForm.cs** üzerine çift tıklayarak Visual Studio Designer'ı açabilirsin.
+- **Ağırlıklı Puan:** `(Vize * VizeYuzdesi + Final * (100 - VizeYuzdesi)) / 100`. Vize veya final boşsa (`null`) başarı puanı hesaplanmaz.
+- **Baraj ve Bağıl Değerlendirme:** Aynı açılan şubedeki (`AcilanId`) vize ve finali girilmiş öğrencilerden sınıf ortalaması ve standart sapma hesaplanır. Her öğrenci için önce final barajı kontrol edilir; barajın altındaysa FF verilir. Şubedeki tam not sayısı profildeki `EnAzKisi` sınırından azsa veya standart sapma 0 ise mutlak ölçeğe geçilir, aksi halde z puanına göre bağıl harf verilir.
+- **DANO ve GANO:** DANO ilgili dönemdeki tamamlanmış derslerden hesaplanır. GANO hesabında aynı ders birden fazla alınmışsa sadece son tamamlanan deneme kullanılır. Kazanılan kredi ve AKTS için profilin geçme katsayısı aranır.
+- **Mezuniyet Kontrolü:** Profildeki yerel kredi, AKTS ve GANO hedefleri ayrı ayrı denetlenir. Örnek profil kurmaca değerler içerir; gerçek bir kurum kuralı varsayılmamıştır.
 
----
+## Dosya Listesi
 
-## 2. Hesaplama Mantığı Neden Böyle Tasarlandı?
-
-Sunumda hoca "Bu sayı nasıl çıktı?" diye sorduğunda rahatça açıklayabilmen için kurallar şunlardır:
-
-- **Ağırlıklı Başarı Puanı:** $\text{Başarı} = (\text{Vize} \times \text{Vize Yüzdesi} + \text{Final} \times (100 - \text{Vize Yüzdesi})) / 100$. Yüzdeler otomatik 100'e bölünür ve eşik kontrollerinde yuvarlanmamış gerçek değer kullanılır.
-- **Boş Final ile Sıfır Final Farkı:** C# tarafında notlar `decimal?` (nullable) tutulur. Final kutusu boş bırakılırsa değer `null` olur, başarı puanı hesaplanmaz ve ders *"Sınav notu bekleniyor"* olarak kalır. `0` girilirse öğrenci sınava girmiş ve `0` almış sayılır; hesaba katılır ve barajdan FF olur.
-- **Bağıl Değerlendirme ve Sınıf Arkadaşları:** Bir öğrencinin harf notu sadece kendi notuna değil, aynı açılan şubedeki (`AcilanId`) vize ve finali tam girilmiş diğer öğrencilere de bağlıdır. Final barajının altında kalan öğrenci de sınıfın genel ortalamasına ve standart sapmasına dahil edilir, ancak kendi harfi belirlenirken önce `FinalBarajiKurali` çalıştığı için FF alır.
-- **Küçük Sınıf veya Sıfır Standart Sapma:** Şubedeki tamamlanmış not sayısı profildeki `EnAzKisi` değerinden küçükse ya da herkes aynı puanı aldığı için standart sapma ($\sigma$) `0` çıkarsa, sıfıra bölme hatası olmaması için sistem otomatik olarak **mutlak harf ölçeğine** geçer. Aksi halde $z = (\text{puan} - \text{sınıf ortalaması}) / \sigma$ formülüyle bağıl harf verilir.
-- **DANO, GANO ve Ders Tekrarı:**
-  - **DANO (Dönem Ortalaması):** İlgili dönemdeki tamamlanmış tüm derslerin `(katsayı × yerel kredi)` toplamının o dönemki tamamlanmış yerel krediye bölünmesiyle bulunur.
-  - **GANO (Genel Ortalama):** Öğrenci aynı dersi birden fazla kez aldıysa yalnızca **son tamamlanan denemesi** hesaba girer.
-  - **Kazanılan Kredi ve AKTS:** Yalnızca geçme katsayısını (`GecmeKatsayisi`) sağlayan son denemeler toplanır; tekrar edilen bir dersin kredisi iki kez sayılmaz.
-- **Mezuniyet Kontrolü ve Gerçek Yönetmelik:** Ekran; kazanılmış yerel kredi, kazanılmış AKTS ve GANO hedeflerini profil üzerinden ayrı ayrı kontrol eder. Gerçek bir üniversiteye ait uydurma katsayılar koyulmamıştır; örnek profil bilerek *"Sunum deneyi (kurmaca)"* olarak adlandırılmıştır. Gerçek kurum için profil ekranından onaylı yönetmelik değerleri girilebilir.
-
----
-
-## 3. Hangi Dosya Ne İş Yapar?
-
-Her form iki `partial` dosyadan oluşur: `*.Designer.cs` görsel kontrollerin yerini/rengini tanımlar (Visual Studio Designer burayı yönetir), `*.cs` ise düğmelere basıldığında çalışacak kodları içerir.
-
-| Dosya / Klasör | Görevi (Sade Anlatım) |
+| Dosya | Görevi |
 |---|---|
-| `AOBS.sln`, `AOBS/AOBS.csproj` | Visual Studio çözüm ve proje ayarları (.NET Framework 4.7.2 ve gömülü SQL şeması). |
-| `AOBS/Program.cs` | Uygulamanın başlangıç noktası (`Main`); Windows olay döngüsünü ve `AnaForm`'u başlatır. |
-| `Models/AkademikModeller.cs` | `Ogrenci`, `Ders`, `AcilanDers`, `SinavNotlari`, `DersKaydi`, `KuralProfili`, `NotSonucu` sınıfları. |
-| `Forms/AnaForm.cs` | Ana kontrol paneli; SQL bağlantısını tutar ve diğer tüm formları açar. |
-| `Forms/BaglantiFormu.cs` | SQL Server örneğine bağlanır, şemayı doğrular veya ilk kurulumu yapar. |
-| `Forms/OgrenciFormu.cs` | Öğrenci kartı ekleme, düzenleme, silme ve anlık arama ekranı. |
-| `Forms/DersFormu.cs` | Katalog dersi (kod, ad, yerel kredi, AKTS) ekleme, düzenleme ve silme ekranı. |
-| `Forms/DersKayitFormu.cs` | Dönem/yıl bazlı şube açma ve şubeye öğrenci kaydetme/çıkarma ekranı. |
-| `Forms/NotGirisFormu.cs` | Şube not defteri; vize/final girişi, anlık başarı/harf/gerekçe hesaplama ve `rowversion` kontrolü. |
-| `Forms/KuralFormu.cs` | Vize ağırlığı, final barajı, harf ölçeği ve mezuniyet hedeflerini ayarlama ekranı. |
-| `Forms/TranskriptFormu.cs` | Öğrenci karnesi; DANO/GANO, mezuniyet kontrolü, hesap izi, **Final Provası** ve `.txt` çıktısı. |
-| `Forms/Ekran.cs` | Tüm formların ortak kullandığı `async/await` hata yakalama, onay kutusu ve tablo doldurma yardımcısı. |
-| `Services/KuralServisi.cs` | Metin olarak girilen harf ölçeğini ayrıştırır, sıralamayı ve sayısal sınırları doğrular. |
-| `Services/DegerlendirmeServisi.cs` | `DegerlendirmeKurali`, `FinalBarajiKurali`, `SinifOlcegiKurali` sınıflarını barındıran hesap motoru. |
-| `Services/TranskriptServisi.cs` | Dönem ayırma, ders tekrarı ayıklama, DANO/GANO ve kredi/AKTS hesaplamaları. |
-| `Services/OrnekDosyaServisi.cs` | Veritabanı olmadan sunum yapılabilmesi için bellek içi kurmaca öğrenci dosyasını sağlar. |
-| `Veritabani/01_TablolariOlustur.sql` | Tabloları, dış anahtarları, benzersizlik (`UNIQUE`) ve aralık (`CHECK`) kurallarını kurar. |
-| `Veritabani/02_OrnekVeri.sql` | LocalDB / SQL Express / SSMS için hazır sunum verilerini yükleyen SQL betiği. |
-| `Veritabani/AkademikDepo.cs` | ADO.NET ile SQL bağlantısını açar, `SqlParameter` ile güvenli sorgu çalıştırır ve nesneleri doldurur. |
-| `compose.yaml`, `docker/*`, `SunumuBaslat.ps1` | Docker SQL Server 2022 kurulumu ve tek komutluk başlatıcı. |
-| `YerelOrnekVeriYukle.ps1` | Docker olmadan LocalDB / SQL Express üzerine hazır sunum veritabanını yükleyen betik. |
+| `AOBS.sln`, `AOBS/AOBS.csproj` | Visual Studio çözümü, .NET Framework 4.7.2 ayarları ve gömülü SQL şeması. |
+| `AOBS/Program.cs` | Uygulamanın giriş noktası (`Main`), `AnaForm`'u başlatır. |
+| `Models/AkademikModeller.cs` | `Ogrenci`, `Ders`, `AcilanDers`, `SinavNotlari`, `DersKaydi`, `HarfBasamagi`, `KuralProfili`, `NotSonucu`. |
+| `Forms/AnaForm.cs`, `BaglantiFormu.cs` | Ana ekran ve SQL Server bağlantısı. |
+| `Forms/OgrenciFormu.cs`, `DersFormu.cs` | Öğrenci ve ders kartı ekleme, arama, güncelleme, silme. |
+| `Forms/DersKayitFormu.cs`, `NotGirisFormu.cs` | Dönemde şube açma, öğrenci kaydı ve vize-final not girişi. |
+| `Forms/KuralFormu.cs`, `TranskriptFormu.cs` | Kural profili düzenleme, transkript, final provası ve `.txt` aktarma. |
+| `Forms/Ekran.cs` | Formların ortak tablo doldurma, onay ve `async/await` hata yakalama yardımcısı. |
+| `Services/KuralServisi.cs` | Harf ölçeğini okur, sıralamayı ve sınırları doğrular. |
+| `Services/DegerlendirmeServisi.cs` | `DegerlendirmeKurali`, `FinalBarajiKurali`, `SinifOlcegiKurali` sınıflarını çalıştırır. |
+| `Services/TranskriptServisi.cs` | Dönemlere ayırma, tekrar dersler, DANO/GANO ve kredi/AKTS hesaplamaları. |
+| `Services/OrnekDosyaServisi.cs` | Veritabanı olmadan incelenebilen örnek öğrenci verisi. |
+| `Veritabani/01_TablolariOlustur.sql` | Tablolar, yabancı anahtarlar, `UNIQUE` ve `CHECK` kuralları. |
+| `Veritabani/02_OrnekVeri.sql` | Yerel SQL Server için hazır örnek veriler. |
+| `Veritabani/AkademikDepo.cs` | Parametreli ADO.NET sorguları ve satır sürümü (`rowversion`) kontrolü. |

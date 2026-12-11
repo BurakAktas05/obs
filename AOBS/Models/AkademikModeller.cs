@@ -45,8 +45,7 @@ namespace AOBS.Models
         public override string ToString() => Yil + "–" + (Yil + 1) + " " + DonemAdi(Donem) + " / " + Ders + " / " + Sube;
     }
 
-    // Kapsülleme (Encapsulation): Vize ve Final alanları dışarıya salt okunur açılır,
-    // kurucu metotta 0-100 aralığı doğrulanmadan nesne oluşturulamaz.
+    // Vize ve Final salt okunur tutulur, 0-100 aralığı nesne oluşturulurken kontrol edilir.
     public sealed class SinavNotlari
     {
         public decimal? Vize { get; }

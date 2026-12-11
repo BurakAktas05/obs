@@ -1,93 +1,59 @@
-# AÖBS | Akademik Öğrenci Bilgi Sistemi
+# AÖBS - Akademik Öğrenci Bilgi Sistemi
 
-Selam! Bu proje **C# (.NET Framework 4.7.2)** ve **Windows Forms** kullanılarak geliştirilmiş, arka planda **Microsoft SQL Server (ADO.NET)** ile konuşan tam teşekküllü bir **Akademik Öğrenci Bilgi Sistemi (AÖBS)** masaüstü uygulamasıdır.
+Nesne Tabanlı Programlama dersi için C# (.NET Framework 4.7.2) ve Windows Forms kullanılarak geliştirilmiş, Microsoft SQL Server (ADO.NET) tabanlı öğrenci bilgi sistemi uygulaması.
 
-Amacımız sadece "ekranı açılan" bir uygulama yapmak değil; kodu okuyan herkesin mantığını rahatça kavrayabildiği, **Nesne Tabanlı Programlama (NTP / OOP)** ilkelerini gerçek senaryolarla uygulayan, hazır veritabanıyla tek tıkla ayağa kalkan ve sunuma tamamen hazır bir proje ortaya koymaktır.
+## Özellikler
 
-> **Sunum Öncesi Küçük İpucu:** Hocaya sunuma çıkmadan önce deneme yaparken değiştirdiğin test verilerini sıfırlamayı (`docker compose down -v` veya `YerelOrnekVeriYukle.ps1`), geçici deneme dosyalarını temizlemeyi ve kendi anlatımına göre koddaki yorumları gözden geçirmeyi unutma. Her satırın mantığını kendi cümlelerinle anlatabildiğinde sunum çok rahat geçecektir!
+- Öğrenci kartı ekleme, düzenleme, silme ve arama
+- Ders kataloğu (yerel kredi ve AKTS) ve dönem bazlı şube açma / ders kaydı
+- Vize ve final not girişi (boş bırakılan sınav ile 0 notunun ayrılması, satır sürümü kontrolü)
+- Ağırlıklı başarı notu hesaplama
+- Sınıf ortalaması ve standart sapmaya göre bağıl değerlendirme (sınıf küçükse veya sapma 0 ise mutlak ölçeğe geçiş)
+- Final barajı ve harf notu hesaplama
+- Dönem ortalaması (DANO), genel ortalama (GANO) ve tekrar alınan derslerde son denemenin esas alınması
+- Kazanılan yerel kredi, AKTS ve GANO hedeflerine göre mezuniyet şartları kontrolü
+- Transkript oluşturma, final provası (kayıtları bozmadan deneme) ve `.txt` olarak dışa aktarma
 
----
+## Klasör Yapısı
 
-## Nereden Başlamalısın? (`sunum/` Klasörü)
+- `AOBS/Models/` — Öğrenci, ders, açılan şube, ders kaydı, sınav notları ve kural profili sınıfları
+- `AOBS/Services/` — Değerlendirme kuralları, harf ölçeği doğrulama, transkript ve örnek veri servisleri
+- `AOBS/Veritabani/` — SQL tablo/örnek veri betikleri ve ADO.NET veritabanı sınıfı (`AkademikDepo`)
+- `AOBS/Forms/` — Visual Studio Designer üzerinden düzenlenebilir Windows Forms ekranları
+- `docker/` ve `compose.yaml` — SQL Server 2022 konteyneri ve hazır örnek veritabanı kurulumu
+- `sunum/` — Bilgisayarda kurulum, demo akışı ve sunum kod örnekleri notları
 
-Projeye ilk defa bakıyorsan ve "hiç kod yazmadan bunu kendi bilgisayarımda çalıştırıp sunuma hazırlanayım" diyorsan, senin için `sunum/` klasöründe 4 adım adım rehber hazırladık:
+## Çalıştırma (Hazır Veritabanı ile)
 
-1. [**1. Kendi Bilgisayarında Kurulum ve Çalıştırma Rehberi**](sunum/01_Kendi_Bilgisayarinda_Kurulum.md)  
-   Projeyi GitHub'dan indirmekten başlayıp Docker veya LocalDB ile hazır veritabanını ayağa kaldırmaya kadar her adımı sıfırdan anlatır.
-2. [**2. Sunum Akışı ve Canlı Demo Senaryosu**](sunum/02_Sunum_Akisi_ve_Canli_Demo.md)  
-   Değerlendirme kriterlerine (%40 Tasarım ve Kod Kalitesi, %30 Fonksiyonellik ve Hata Yönetimi, %30 Sunum ve Demo) göre dakika dakika neyi tıklayıp neyi söyleyeceğini gösterir.
-3. [**3. Kod Parçaları, NTP (OOP) Anlatımı ve Hoca Soru–Cevap**](sunum/03_Kod_Parcalari_ve_NTP_Anlatimi.md)  
-   W3Schools C# seviyesinde sade anlatımlarla projenin kalbindeki kod parçalarını tek tek açıklar ve hocadan gelebilecek zor sorulara hazır cevaplar verir.
-4. [**4. Hazır Sunum Slayt İçeriği (12 Slayt)**](sunum/AOBS_Sunum_Slaytlari.md)  
-   PowerPoint veya Google Slides'a doğrudan kopyalayabileceğin slayt metinleri, mimari/veritabanı diyagramları ve konuşma notlarını içerir.
-5. [**AÖBS Teknik Dosya Haritası ve Hesaplama Özeti**](AOBS-Rehber.md)  
-   Hangi dosyanın ne iş yaptığını ve not hesaplama formüllerinin mantığını özetler.
+### 1. Docker ile Başlatma (Önerilen)
 
----
+Bilgisayarda Visual Studio (.NET masaüstü geliştirme + .NET Framework 4.7.2 hedefleme paketi) ve Linux konteyner modunda çalışan Docker Desktop kurulu olmalıdır.
 
-## Hazır Veritabanı ile 3 Farklı Çalıştırma Yöntemi
-
-Sunum gününde veya çalışırken bilgisayarına göre en uygun yolu seçebilirsin:
-
-### Yöntem 1: Docker Desktop ile Tek Komut (Önerilen)
-Bilgisayarında **Visual Studio** (`.NET masaüstü geliştirme` + `.NET Framework 4.7.2 hedefleme paketi`) ve **Docker Desktop** (Linux containers modunda açık) varsa tek komut yeterlidir:
+Proje klasöründe PowerShell açıp şu komutu çalıştırın:
 
 ```powershell
 .\SunumuBaslat.ps1
 ```
 
-Bu betik arka planda senin yerine her şeyi halleder:
-- İlk seferde `.env` dosyasını oluşturup güvenli bir veritabanı parolası üretir (`.gitignore` sayesinde GitHub'a yüklenmez).
-- `compose.yaml` ile **SQL Server 2022** konteynerini (`127.0.0.1,14333`) başlatır.
-- `docker/kur.sql` ve `docker/ornek.sql` ile `AOBS` veritabanını, tabloları ve hazır sunum verilerini yükler.
-- Projeyi derler ve masaüstü uygulamasını açar.
+Bu betik ilk çalıştırmada `.env` dosyasında yerel bir parola oluşturur, SQL Server 2022 konteynerini (`127.0.0.1,14333`) başlatır, `AOBS` veritabanı şeması ile örnek verileri yükler, projeyi derler ve uygulamayı açar. Açılan pencerede **Veritabanı bağlantısı → Bağlan** butonuna basmanız yeterlidir.
 
-Açılan ekranda **Veritabanı bağlantısı → Bağlan** dediğinde hazır veriler doğrudan karşına gelir.  
-Konteyneri durdurmak için `docker compose stop`, verileri ilk haline sıfırlamak için `docker compose down -v` yazabilirsin.
+Konteyneri durdurmak için `docker compose stop`, veritabanını sıfırlayıp temiz örnek veriye dönmek için `docker compose down -v` kullanabilirsiniz.
 
-### Yöntem 2: Docker Olmadan (Visual Studio LocalDB ile Hazır DB)
-Okul bilgisayarında veya kendi bilgisayarında Docker yoksa Visual Studio ile hazır gelen **LocalDB**'yi kullanabilirsin:
+### 2. Docker Olmadan Başlatma (LocalDB / SQL Express)
+
+Docker olmayan bir bilgisayarda Visual Studio ile gelen SQL Server LocalDB'yi kullanabilirsiniz:
 
 ```powershell
 .\YerelOrnekVeriYukle.ps1
 ```
-*(SQL Express kullanıyorsan: `.\YerelOrnekVeriYukle.ps1 -Sunucu ".\SQLEXPRESS"`)*
 
-Ardından `AOBS.sln` dosyasını Visual Studio'da aç, **F5**'e bas ve **Veritabanı bağlantısı → Bağlan** tıkla. Tüm örnek öğrenciler, dersler, şubeler ve notlar hazır gelir!
+Ardından `AOBS.sln` dosyasını Visual Studio'da açıp **F5** ile çalıştırın ve **Veritabanı bağlantısı → Bağlan** (`(localdb)\MSSQLLocalDB`) seçin.
 
-### Yöntem 3: Veritabanı Olmadan Acil/Çevrimdışı Sunum
-SQL Server bağlantısı kuramadığın bir bilgisayarda ana ekrandaki **Örnek transkripti incele** düğmesine basabilirsin. Uygulama bellek üzerindeki örnek öğrenci dosyasını açar ve gerçek hesaplama servislerini kullanarak tüm transkript, harf notu gerekçesi ve final provası özelliklerini gösterir.
+### 3. Veritabanı Olmadan İnceleme
 
----
+SQL Server erişimi olmayan bir ortamda ana ekrandaki **Örnek transkripti incele** düğmesiyle bellekteki örnek öğrenci dosyası üzerinden transkript ve final provası incelenebilir.
 
-## Projede Yer Alan 10 Temel Özellik
+## Diğer Notlar
 
-| # | Özellik | Kısaca Ne Yapar? | İlgili Dosyalar |
-|---|---|---|---|
-| 1 | **Öğrenci kayıt ve yönetimi** | Öğrenci ekler, düzenler, siler ve arama kutusuyla anlık filtreler. | `Ogrenci`, `OgrenciFormu`, `AkademikDepo` |
-| 2 | **Ders kayıt ve yönetimi** | Ders kataloğu oluşturur; dönem/yıl bazlı şube açıp öğrenci kaydeder. | `Ders`, `AcilanDers`, `DersFormu`, `DersKayitFormu` |
-| 3 | **Vize–final not girişi** | 0–100 arası notları alır; boş (`null`) ve `0` notu ayırır, çakışmayı önler. | `SinavNotlari`, `NotGirisFormu` |
-| 4 | **Ağırlıklı başarı notu** | Profildeki vize/final yüzdelerine göre başarı puanını hesaplar. | `SinavNotlari.Agirlikli` |
-| 5 | **Bağıl değerlendirme** | Sınıf ortalaması, standart sapma ($\sigma$) ve $z$ puanıyla harf verir. | `SinifOlcegiKurali`, `DegerlendirmeServisi` |
-| 6 | **Harf notu ve final barajı** | Final barajı altındaysa otomatik son harfi (FF) atar, gerekçesini yazar. | `FinalBarajiKurali`, `KuralServisi`, `KuralFormu` |
-| 7 | **Transkript oluşturma** | Dersleri dönemlere ayırır, final provası yapar ve `.txt` olarak dışa aktarır. | `TranskriptServisi`, `TranskriptFormu` |
-| 8 | **DANO ve GANO hesabı** | Dönem ortalamasını ve ders tekrarını dikkate alarak genel ortalamayı bulur. | `TranskriptServisi.Olustur` |
-| 9 | **Mezuniyet şartları denetimi** | Kazanılan kredi, AKTS ve GANO hedeflerini ayrı ayrı denetler. | `Transkript.KosullarSaglandi` |
-| 10 | **Yerel kredi ve AKTS kontrolü** | Pozitif kredi/AKTS zorunluluğu ve tekrar derslerde kredinin 1 kez sayılması. | `Ders`, `Transkript`, `01_TablolariOlustur.sql` |
-
----
-
-## Mimari ve NTP (OOP) Prensipleri Nasıl Uygulandı?
-
-Kodlarımız okunabilirliği artırmak ve sorumlulukları karıştırmamak için 4 ana klasöre ayrıldı:
-
-- **`Models/`** — Veriyi taşıyan sınıflar (`Ogrenci`, `Ders`, `AcilanDers`, `SinavNotlari`, `DersKaydi`, `KuralProfili`).
-- **`Services/`** — İş kuralları ve matematiksel hesaplar (`DegerlendirmeServisi`, `TranskriptServisi`, `KuralServisi`).
-- **`Veritabani/`** — SQL şeması ve ADO.NET veritabanı işlemleri (`01_TablolariOlustur.sql`, `02_OrnekVeri.sql`, `AkademikDepo.cs`).
-- **`Forms/`** — Visual Studio Designer ile düzenlenebilen, lacivert–beyaz–açık gri temalı 8 ekran ve ortak `Ekran` yardımcısı.
-
-**4 Temel OOP İlkesi Tek Bakışta:**
-1. **Kapsülleme (Encapsulation):** `SinavNotlari` sınıfında vize ve final dışarıdan değiştirilemez (`get` salt okunur), kurucu metotta `0–100` kontrolünden geçer. Modellerde alanlar `{ get; set; }` özellikleriyle korunur.
-2. **Soyutlama (Abstraction):** `DegerlendirmeKurali` soyut (`abstract`) sınıfı tüm kuralların sahip olması gereken ortak `Uygula(...)` şablonunu tanımlar.
-3. **Kalıtım (Inheritance):** `FinalBarajiKurali` ve `SinifOlcegiKurali` sınıfları `DegerlendirmeKurali` sınıfından türer. Ayrıca tüm ekranlarımız Windows'un `Form` sınıfından miras alır.
-4. **Çok Biçimlilik (Polymorphism):** `DegerlendirmeServisi` farklı kural nesnelerini aynı `DegerlendirmeKurali[]` dizisinde tutar ve `kural.Uygula(...)` çağrısı çalışma zamanında sıradaki nesnenin kendi kuralını çalıştırır.
+- Ayrıntılı dosya açıklamaları ve hesaplama kuralları için [AOBS-Rehber.md](AOBS-Rehber.md) dosyasına bakabilirsiniz.
+- Kendi bilgisayarınızda kurulum adımları ve sunum sırasında anlatılacak örnek kod parçaları için [sunum/Kurulum_ve_Demo.md](sunum/Kurulum_ve_Demo.md) ve [sunum/Kod_Ornekleri_ve_Sorular.md](sunum/Kod_Ornekleri_ve_Sorular.md) dosyalarını kullanabilirsiniz.

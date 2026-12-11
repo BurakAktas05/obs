@@ -6,13 +6,13 @@ using AOBS.Models;
 
 namespace AOBS.Services
 {
-    // Soyutlama (Abstraction): Her değerlendirme kuralının Uygula metoduna sahip olmasını zorunlu kılar.
+    // Tüm değerlendirme kuralları için ortak şablon.
     public abstract class DegerlendirmeKurali
     {
         public abstract void Uygula(NotSonucu sonuc, KuralProfili profil);
     }
 
-    // Kalıtım (Inheritance): DegerlendirmeKurali sınıfından türer ve final barajını denetler.
+    // Final notu barajın altındaysa doğrudan son harfi atar.
     public sealed class FinalBarajiKurali : DegerlendirmeKurali
     {
         public override void Uygula(NotSonucu sonuc, KuralProfili profil)
@@ -25,7 +25,7 @@ namespace AOBS.Services
         }
     }
 
-    // Kalıtım (Inheritance): Şubedeki tüm tamamlanmış notlardan ortalama ve standart sapmayı çıkarır.
+    // Şubedeki tamamlanmış notların ortalaması ve standart sapmasına göre harf belirler.
     public sealed class SinifOlcegiKurali : DegerlendirmeKurali
     {
         private readonly int kisi;
@@ -66,7 +66,6 @@ namespace AOBS.Services
             {
                 var sinif = sube.Select(k => new NotSonucu { Kayit = k, Basari = profil == null ? null : k.Notlar.Agirlikli(profil.VizeYuzdesi) }).ToList();
                 var tamamlanan = sinif.Where(s => s.Basari.HasValue).Select(s => s.Basari.Value).ToArray();
-                // Çok Biçimlilik (Polymorphism): Farklı kural nesneleri aynı üst tür dizisinde tutulur.
                 DegerlendirmeKurali[] kurallar =
                 {
                     new FinalBarajiKurali(),
@@ -78,7 +77,6 @@ namespace AOBS.Services
                     if (sonuc.Basari.HasValue)
                         foreach (var kural in kurallar)
                         {
-                            // Çalışma zamanında sıradaki nesnenin (baraj veya sınıf ölçeği) kendi Uygula metodu çalışır.
                             kural.Uygula(sonuc, profil);
                             if (sonuc.Tamam)
                                 break;
