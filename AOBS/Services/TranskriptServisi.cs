@@ -36,6 +36,7 @@ namespace AOBS.Services
         public static Transkript Olustur(IEnumerable<DersKaydi> siniflar, int ogrenci, KuralProfili profil)
         {
             var dersler = DegerlendirmeServisi.Hesapla(siniflar, profil).Where(s => s.Kayit.OgrenciId == ogrenci).OrderBy(s => DonemSirasi(s.Kayit)).ThenBy(s => s.Kayit.Kod).ToList();
+            // Tekrar alınan derslerde GANO ve kredi hesabı için yalnızca son tamamlanan deneme alınır.
             var sonDenemeler = dersler.Where(s => s.Tamam).GroupBy(s => s.Kayit.DersId).Select(g => g.Last()).ToList();
             var gecilen = profil == null ? new List<NotSonucu>() : sonDenemeler.Where(s => s.Basamak.Katsayi >= profil.GecmeKatsayisi).ToList();
             return new Transkript

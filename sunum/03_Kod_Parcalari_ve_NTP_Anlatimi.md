@@ -1,12 +1,12 @@
 # 3. Kod Parçaları, NTP (OOP) Anlatımı ve Hoca Soru–Cevap Rehberi
 
-Bu dosya, sunumu yapacak arkadaşın **her satır kodu W3Schools C# seviyesinde sade ve doğru** şekilde açıklayabilmesi için hazırlanmıştır. Aşağıdaki kod blokları doğrudan projenin gerçek kaynak dosyalarından alınmıştır ve slaytlarına birebir koyabilirsin.
+Bu rehber, koda baktığında *"Hocam burayı neden böyle yazdınız?"* sorusuna hiç takılmadan, **W3Schools C# kitabındaki sade ve anlaşılır dille** cevap verebilmen için hazırlandı. Aşağıdaki kodların tamamı projenin kendi gerçek dosyalarından alınmıştır.
 
 ---
 
-## 1. Sınıf ve Nesne (Class & Object) + `override ToString()`
+## 1. Sınıf ve Nesne (Class & Object) + `ToString()` Ezme (`override`)
 
-**Nerede?** `AOBS/Models/AkademikModeller.cs`
+**Dosya:** `AOBS/Models/AkademikModeller.cs`
 
 ```csharp
 public sealed class Ogrenci
@@ -20,14 +20,15 @@ public sealed class Ogrenci
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Öğrenci, Ders, Şube gibi varlıkları ayrı modeller olarak tanımladık. `ComboBox` içinde öğrenci nesnesi listelendiğinde ekranda sınıf adı yerine `'OR-001 · Ekin Aras'` yazması için `object` sınıfından gelen `ToString()` metodunu `override` ettik."
+### Bunu Nasıl Anlatırsın?
+- **Mantığı:** Gerçek dünyadaki öğrenci, ders, açılan şube gibi kavramları C# sınıfları olarak modelledik. Her özelliğin `get` ve `set` erişimcisi vardır.
+- **Neden `override ToString()` var?** Normalde bir `Ogrenci` nesnesini `ComboBox` içine koyduğunda ekranda `AOBS.Models.Ogrenci` yazar. Biz `object` sınıfından gelen `ToString()` metodunu `override` (ezme) ederek kutuda doğrudan `"OR-001 · Ekin Aras"` görünmesini sağladık. *(Bu aynı zamanda temel bir çok biçimlilik örneğidir.)*
 
 ---
 
 ## 2. Kapsülleme (Encapsulation)
 
-**Nerede?** `AOBS/Models/AkademikModeller.cs` (`SinavNotlari` sınıfı)
+**Dosya:** `AOBS/Models/AkademikModeller.cs` (`SinavNotlari` sınıfı)
 
 ```csharp
 public sealed class SinavNotlari
@@ -49,16 +50,18 @@ public sealed class SinavNotlari
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Kapsüllemede amaç veriyi dışarıdan gelebilecek geçersiz değerlere karşı korumaktır. `SinavNotlari` sınıfında `Vize` ve `Final` sadece okunabilir (`get`) özelliklerdir, dışarıdan `not.Final = 250` yazılamaz. Değerler yalnızca kurucu metotta (`constructor`) 0–100 kontrolünden geçtikten sonra atanır. Ayrıca `decimal?` (nullable) kullandık; çünkü hiç girilmemiş boş sınav ile `0` girilmiş sınav farklı şeylerdir."
-
-**Ek bilgi:** Modellerimizdeki diğer tüm sınıflarda (`DersKaydi`, `HarfBasamagi`, `KuralProfili`, `NotSonucu`, `Transkript`) alanlar doğrudan açık `field` olarak değil, C# `get; set;` özellikleri (`property`) olarak tanımlanmıştır.
+### Bunu Nasıl Anlatırsın?
+- **W3Schools tanımıyla:** Kapsülleme, hassas verinin dışarıdan doğrudan ve kontrolsüz değiştirilmesini önlemektir.
+- **Projede nasıl yaptık?**
+  1. `Vize` ve `Final` özelliklerinin sadece `get;` kısmı vardır (dışarıdan `not.Final = 250;` yazılamaz).
+  2. Değerler yalnızca kurucu metot (`constructor`) içinde `0–100` aralığı kontrol edildikten sonra atanır. Geçersiz not girilirse nesne hiç oluşmaz, `ArgumentException` fırlatılır.
+  3. **`decimal?` (nullable) neden önemli?** Üniversitede öğrencinin finali henüz girilmemiş olabilir (`null`), ya da sınava girip `0` almış olabilir (`0`). Eğer normal `decimal` kullansaydık boş kutu `0` gibi görünür ve öğrenciyi haksız yere dersten bırakırdı. `decimal?` sayesinde boş olan sınavın ağırlıklı puanı da otomatik `null` kalır.
 
 ---
 
 ## 3. Soyutlama (Abstraction) ve Kalıtım (Inheritance)
 
-**Nerede?** `AOBS/Services/DegerlendirmeServisi.cs`
+**Dosya:** `AOBS/Services/DegerlendirmeServisi.cs`
 
 ```csharp
 public abstract class DegerlendirmeKurali
@@ -79,14 +82,15 @@ public sealed class FinalBarajiKurali : DegerlendirmeKurali
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "`DegerlendirmeKurali` soyut (`abstract`) bir temel sınıftır; tek başına `new` ile nesnesi oluşturulamaz. Sadece bütün değerlendirme kurallarının `Uygula` adında bir metoda sahip olması gerektiğini zorunlu kılar. `FinalBarajiKurali` ve `SinifOlcegiKurali` bu soyut sınıftan kalıtım (`:`) alır ve `override` ile kendi kurallarını uygular. Ayrıca tüm formlarımız da Windows Forms'un `Form` sınıfından kalıtım alır (`AnaForm : Form`)."
+### Bunu Nasıl Anlatırsın?
+- **Soyutlama (`abstract`):** `DegerlendirmeKurali` soyut bir temel sınıftır; doğrudan `new DegerlendirmeKurali()` şeklinde nesnesi üretilemez. Bütün değerlendirme kurallarına *"Mutlaka `Uygula(NotSonucu, KuralProfili)` adında bir metodun olmalı"* şablonunu zorunlu kılar.
+- **Kalıtım (`:`):** `FinalBarajiKurali` ve `SinifOlcegiKurali` sınıfları `DegerlendirmeKurali` sınıfından miras alır ve `override` anahtar kelimesiyle o metodun kendi içini doldurur. Ayrıca tüm ekranlarımız (`AnaForm`, `OgrenciFormu` vb.) Windows Forms'un `Form` sınıfından kalıtım alır.
 
 ---
 
 ## 4. Çok Biçimlilik (Polymorphism)
 
-**Nerede?** `AOBS/Services/DegerlendirmeServisi.cs` (`Hesapla` metodu)
+**Dosya:** `AOBS/Services/DegerlendirmeServisi.cs` (`Hesapla` metodu)
 
 ```csharp
 DegerlendirmeKurali[] kurallar =
@@ -111,14 +115,17 @@ foreach (var sonuc in sinif)
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Farklı türdeki kural nesnelerini (`FinalBarajiKurali` ve `SinifOlcegiKurali`) aynı üst sınıf türü olan `DegerlendirmeKurali[]` dizisinde topladık. Döngü içinde hepsine aynı `kural.Uygula(sonuc, profil)` çağrısını yapıyoruz. Çalışma zamanında sıradaki nesne baraj kuralıysa baraj kontrolü, sınıf ölçeğiyse bağıl/mutlak harf hesabı çalışıyor. Eğer baraj kuralı öğrenciyi FF bıraktıysa `sonuc.Tamam` `true` oluyor ve `break` ile ikinci kurala geçmeden döngü duruyor."
+### Bunu Nasıl Anlatırsın?
+- İki farklı sınıftan üretilen nesneyi (`FinalBarajiKurali` ve `SinifOlcegiKurali`) aynı üst sınıf türündeki `DegerlendirmeKurali[]` dizisinde topladık.
+- Döngü içinde ikisine de **tek bir ortak çağrı** (`kural.Uygula(...)`) yapıyoruz, ama çalışma zamanında nesnenin gerçek türüne göre farklı işlem çalışıyor.
+- İlk sırada `FinalBarajiKurali` var: eğer öğrenci barajın altında kaldıysa `sonuc.Basamak` doluyor (`sonuc.Tamam` `true` oluyor) ve `break` ile ikinci kurala geçmeden döngü duruyor. Barajı geçtiyse sıradaki `SinifOlcegiKurali` çalışıp harfi hesaplıyor.
+- Yarın yeni bir kural (örneğin *"Devamsızlıktan Kaldı Kuralı"*) eklemek istersek mevcut `Hesapla` yapısını bozmadan `DegerlendirmeKurali` sınıfından türeyen yeni bir sınıf eklememiz yeterli!
 
 ---
 
-## 5. Bağıl Değerlendirme ve Mutlak Ölçeğe Güvenli Geçiş
+## 5. Bağıl Değerlendirme ve Mutlak Ölçeğe Geçiş
 
-**Nerede?** `AOBS/Services/DegerlendirmeServisi.cs` (`SinifOlcegiKurali`)
+**Dosya:** `AOBS/Services/DegerlendirmeServisi.cs` (`SinifOlcegiKurali`)
 
 ```csharp
 public override void Uygula(NotSonucu sonuc, KuralProfili profil)
@@ -140,14 +147,18 @@ public override void Uygula(NotSonucu sonuc, KuralProfili profil)
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Bağıl değerlendirme için önce sınıftaki tamamlanmış notların ortalamasını ve standart sapmasını ($\sigma$) alıyoruz. Sınıftaki öğrenci sayısı `EnAzKisi` sınırının altındaysa veya herkes aynı notu aldığı için standart sapma `0` ise sıfıra bölme hatası oluşmaması için sistem otomatik olarak mutlak ölçeğe geçiyor. Aksi halde $z = (\text{puan} - \text{ortalama}) / \sigma$ formülüyle harf belirleniyor ve gerekçesi kullanıcıya yazdırılıyor."
+### Bunu Nasıl Anlatırsın?
+- Bağıl değerlendirmede sınıftaki tam notlu öğrencilerin ortalamasını ve standart sapmasını ($\sigma$) alıyoruz.
+- **İki önemli uç durum kontrolü var:**
+  1. Sınıfta yeterince tam notlu öğrenci yoksa (`kisi < profil.EnAzKisi`), örneğin 1–2 kişilik sınıfta çan eğrisi sağlıklı olmaz → sistem otomatik **mutlak ölçeğe** geçer.
+  2. Sınıftaki herkes aynı notu aldıysa standart sapma `0` çıkar. `z` formülünde paydada `sapma` olduğu için sıfıra bölme hatası (`DivideByZeroException`) almamak adına yine **mutlak ölçeğe** geçer.
+- Her durumda `Gerekce` özelliğine bunun nedenini yazar, böylece öğrenci harf notunun neden öyle geldiğini ekranda görür.
 
 ---
 
-## 6. Ders Tekrarı, DANO, GANO ve Mezuniyet Denetimi
+## 6. Ders Tekrarı, DANO, GANO ve Mezuniyet Kontrolü
 
-**Nerede?** `AOBS/Services/TranskriptServisi.cs`
+**Dosya:** `AOBS/Services/TranskriptServisi.cs`
 
 ```csharp
 var dersler = DegerlendirmeServisi.Hesapla(siniflar, profil)
@@ -166,14 +177,35 @@ var gecilen = profil == null
     : sonDenemeler.Where(s => s.Basamak.Katsayi >= profil.GecmeKatsayisi).ToList();
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Dönem ortalaması (DANO) o dönemdeki tamamlanmış tüm derslerden hesaplanır. Genel ortalamada (GANO) ise bir öğrenci aynı dersi birden fazla kez aldıysa sadece `GroupBy(DersId).Select(g => g.Last())` ile **son tamamlanmış denemeyi** alıyoruz. Kazanılan kredi ve AKTS için ise bu son denemelerden geçme katsayısını sağlayanları topluyoruz. Böylece aynı dersi iki kez alan öğrencinin kredisi iki kez sayılmıyor."
+### Bunu Nasıl Anlatırsın?
+- **Önce sınıf, sonra öğrenci:** `DegerlendirmeServisi.Hesapla` şubedeki tüm sınıf arkadaşlarıyla birlikte harfleri hesaplar, sonra `.Where(s => s.Kayit.OgrenciId == ogrenci)` ile bizim seçtiğimiz öğrencinin derslerini ayırır.
+- **Tekrar ders mantığı:** Öğrenci `YZ201`'i Güz'de alıp kaldıysa ve Bahar'da tekrar alıp geçtiyse `GroupBy(DersId).Select(g => g.Last())` ile GANO hesabına sadece **son tamamlanan deneme** alınır. Güz ortalaması (DANO) ise kendi dönemini yansıttığı için o dönemin hesabında kalır.
+- **Kredi ve AKTS çift sayılmaz:** `gecilen` listesi `sonDenemeler` üzerinden süzüldüğü için dersin kredisi ve AKTS'si sadece bir kez kazanılır.
 
 ---
 
-## 7. ADO.NET Parametreli Sorgu ve Satır Sürümü (`rowversion`)
+## 7. Final Provası (Veritabanını Bozmadan "Ne Olurdu?" Hesabı)
 
-**Nerede?** `AOBS/Veritabani/AkademikDepo.cs`
+**Dosya:** `AOBS/Models/AkademikModeller.cs` ve `AOBS/Forms/TranskriptFormu.cs`
+
+```csharp
+// DersKaydi içinde:
+public DersKaydi FinalProvaKopyasi(decimal final)
+{
+    var kopya = (DersKaydi)MemberwiseClone();
+    kopya.Notlar = new SinavNotlari(Notlar.Vize, final);
+    return kopya;
+}
+```
+
+### Bunu Nasıl Anlatırsın?
+- Kullanıcı *"Acaba finalden 40 alsaydım GANO'm kaça düşerdi?"* diye denemek istediğinde gerçek kaydın notunu değiştirmiyoruz. `MemberwiseClone()` ile sadece o satırın geçici bir kopyasını üretip `TranskriptServisi.Olustur` metodunu kopya liste üzerinde çalıştırıyoruz. Böylece asıl tablo ve veri tabanı hiç bozulmuyor.
+
+---
+
+## 8. ADO.NET Parametreli Sorgu ve Çakışma (`rowversion`) Kontrolü
+
+**Dosya:** `AOBS/Veritabani/AkademikDepo.cs`
 
 ```csharp
 private void Yaz(string sql, params SqlParameter[] alanlar)
@@ -185,20 +217,21 @@ private void Yaz(string sql, params SqlParameter[] alanlar)
         throw new InvalidOperationException("Kayıt değişmiş, kullanımda veya artık mevcut değil. Listeyi yenileyin.");
 }
 
-// Satır sürümü son okumadan beri değişmişse güncelleme yapılmaz.
 public void NotKaydet(DersKaydi k, SinavNotlari notlar) =>
     Yaz("UPDATE dbo.DersKaydi SET Vize=@v,Final=@f WHERE Id=@id AND Surum=@s",
         P("@v", notlar.Vize), P("@f", notlar.Final), P("@id", k.Id), P("@s", k.Surum));
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "SQL sorgularında string birleştirme yapmadık, her yerde `SqlParameter` (`@v`, `@f`, `@id`) kullandık. Bu hem SQL Injection açıklarını önler hem de Türkçe karakter/ondalık sorunlarını engeller. Ayrıca `DersKaydi` tablosunda SQL Server'ın `rowversion` sütununu (`Surum`) tuttuk; iki pencereden aynı öğrencinin notu aynı anda değiştirilmeye çalışılırsa eski sürümü gönderen işlem `0` satır etkiler ve kullanıcıyı veriyi yenilemesi için uyarır."
+### Bunu Nasıl Anlatırsın?
+- **SQL Injection Koruması:** Sorguların içine hiçbir zaman `+ txtAd.Text +` şeklinde metin eklemedik; her veriyi `SqlParameter` (`@v`, `@f`, `@id`) ile gönderdik.
+- **`using` Blokları:** `SqlConnection` ve `SqlCommand` nesneleri işlem biter bitmez otomatik kapatılıp bellekten temizlenir (bağlantı sızıntısı olmaz).
+- **Optimistic Concurrency (`Surum`):** `DersKaydi` tablosunda SQL Server'ın her güncellemede otomatik değiştirdiği `rowversion` sütunu var. İki kişi aynı notu aynı anda açıp düzenlerse, ikinci kaydeden kişinin elindeki `Surum` artık eski kaldığı için `UPDATE` `0` satır günceller ve sistem veri ezmek yerine kullanıcıyı uyarır.
 
 ---
 
-## 8. Hata Yönetimi ve Arayüz Kararlılığı
+## 9. Hata Yönetimi ve Donmayan Arayüz (`async/await`)
 
-**Nerede?** `AOBS/Forms/Ekran.cs`
+**Dosya:** `AOBS/Forms/Ekran.cs`
 
 ```csharp
 public static async Task Calistir(Form form, Func<Task> islem)
@@ -236,20 +269,23 @@ public static async Task Calistir(Form form, Func<Task> islem)
 }
 ```
 
-**Sunumda nasıl anlatırsın?**
-> "Tüm formlar bu ortak `Ekran.Calistir` metodunu kullanır; böylece her formda aynı `try-catch` kodunu tekrarlamadık. Veritabanı işlemleri `Task.Run` ile arka planda çalışırken arayüz donmaz, çift tıklamalar engellenir, `finally` bloğuyla da hata olsa bile form tekrar kullanılabilir hale döner. SQL Server hata numaralarını (2601/2627 mükerrer kayıt, 547 ilişkili kayıt) yakalayıp kullanıcıya anlaşılır Türkçe mesaj gösteriyoruz."
+### Bunu Nasıl Anlatırsın?
+- **Tekrarı Önleme:** 8 ayrı formun her birine aynı `try-catch` bloklarını kopyalamak yerine tek bir merkezi `Ekran.Calistir` metodu yazdık.
+- **Kararlılık:** Veritabanı sorguları `Task.Run` ile arka planda çalıştığı için arayüz donmaz, çift tıklamalar engellenir (`form.Enabled = false`) ve `finally` bloğu sayesinde hata çıksa bile ekran tekrar kullanılabilir hale gelir.
+- **Anlamlı Hata Mesajları:** Kullanıcıya karmaşık İngilizce SQL hatası göstermek yerine `SqlException` hata kodlarına (2601/2627 mükerrer kayıt, 547 ilişkili kayıt) göre net Türkçe uyarılar gösteririz.
 
 ---
 
-## 9. Hocadan Gelebilecek Olası Sorular ve Net Cevaplar
+## 10. Hocadan Gelebilecek Zor Sorular ve Hazır Cevaplar
 
-| Hoca Sorusu | Net ve Doğru Cevap |
+| Hocanın Sorusu | Kendinden Emin Vereceğin Cevap |
 |---|---|
-| **Veritabanı olmadan neden `Örnek transkripti incele` çalışıyor?** | İş kurallarını (`DegerlendirmeServisi`, `TranskriptServisi`) formlardan ve SQL'den ayırdık. `OrnekDosyaServisi` sadece bellekte sahte kayıt listesi üretir, ama hesaplamayı birebir aynı servis sınıfları yapar. |
-| **Boş bırakılan final ile `0` girilen final arasındaki fark nedir?** | `SinavNotlari` içinde `decimal?` (nullable) kullanıyoruz. Boşsa `null` olur, ağırlıklı puan `null` kalır ve ders bekleyen ders sayılır. `0` girilirse sınava girilip 0 alınmış kabul edilir, barajdan FF olur ve ortalamaya girer. |
-| **Neden tek bir öğrencinin transkriptini açarken şubedeki diğer öğrencileri de çekiyorsun?** | Çünkü bağıl değerlendirmede öğrencinin $z$ puanı, şubesindeki diğer öğrencilerin ortalamasına ve standart sapmasına bağlıdır. Sadece kendi notunu çekseydik bağıl harfi hesaplayamazdık. |
-| **Final barajından kalan öğrenci sınıf ortalamasına katılıyor mu?** | Evet. `DegerlendirmeServisi` önce sınıfın tamamlanmış notlarından ortalamayı ve sapmayı hesaplar; ardından her öğrenciye kuralları sırayla uygular ve baraj altında kalanı FF olarak işaretler. |
-| **Kendi üniversitemizin yönetmeliğiyle birebir aynı mı?** | Hayır, gerçek bir üniversitenin yönetmeliğini uydurmadık. Değerlendirme ağırlıkları, baraj, harf eşikleri ve mezuniyet hedefleri `KuralFormu` üzerinden değiştirilebilen profil yapısındadır. Örnek profil açıkça *"Sunum deneyi (kurmaca)"* olarak adlandırılmıştır. |
-| **Katalogdaki bir dersin kredisini sonradan değiştirebilir miyim?** | Eğer o derse henüz öğrenci kaydı (`DersKaydi`) yoksa güncellenebilir. Kayıt açıldıktan sonra geçmiş transkriptlerin bozulmaması için `AkademikDepo.DersKaydet` kredi/AKTS değişikliğine izin vermez. |
-| **Formları Visual Studio Designer ile düzenleyebilir miyiz?** | Evet, her form `FormAdi.cs` (davranış) ve `FormAdi.Designer.cs` (görsel bileşenler) şeklinde iki `partial` parçadan oluşur. Visual Studio'da çift tıklayarak doğrudan Designer'da açılabilir. |
-| **Docker burada tam olarak neyi çalıştırıyor?** | Windows Forms masaüstü arayüzü Windows'ta çalışır; Microsoft SQL Server 2022 veritabanı ise `compose.yaml` ile Linux konteynerinde izole olarak çalışır ve `kur.sql` + `ornek.sql` ile otomatik hazır hale gelir. |
+| **"Veritabanı olmadan `Örnek transkripti incele` nasıl çalışıyor?"** | *"Hesaplama servislerimizi formlardan ve SQL katmanından ayırdık hocam. `OrnekDosyaServisi` sadece bellekten sahte öğrenci listesi verir; ama tüm harf, bağıl ve GANO hesaplarını aynı gerçek `DegerlendirmeServisi` ve `TranskriptServisi` yapar."* |
+| **"Boş bırakılan finalle 0 girilen final arasında fark var mı?"** | *"Var hocam. `SinavNotlari` içinde `decimal?` kullandık. Boş bırakılırsa `null` olur, ağırlıklı puan hesaplanmaz ve bekleyen ders sayılır. `0` girilirse sınava girilip 0 alındığı anlamına gelir, barajdan FF olur ve ortalamaya girer."* |
+| **"Tek bir öğrencinin transkriptini açarken neden bütün şubeyi sorguluyorsunuz?"** | *"Çünkü bağıl değerlendirmede öğrencinin $z$ puanı sınıf arkadaşlarının ortalamasına ve standart sapmasına bağlıdır. Sadece o öğrenciyi çekseydik bağıl harfini hesaplayamazdık."* |
+| **"Final barajının altında kalan öğrenci sınıf ortalamasına katılıyor mu?"** | *"Evet hocam, önce sınıftaki tamamlanmış notlardan ortalama ve sapma hesaplanır; sonra her öğrenci için sırayla baraj kuralı ve sınıf ölçeği kuralı uygulanır. Baraj altı öğrenci sınıf istatistiğine girer ama kendi harfi barajdan FF olur."* |
+| **"Notları girilmiş bir dersi veya şubeden öğrenciyi silebilir miyim?"** | *"Hayır, veri bütünlüğü için engelledik. `DersKayitFormu`'nda notu girilmiş kayıt çıkarılamaz; ayrıca SQL'deki `FOREIGN KEY` sayesinde ders kaydı olan öğrenci veya ders silinmeye çalışıldığında `SqlException 547` yakalanıp kullanıcı uyarılır."* |
+| **"Katalogdaki dersin kredisini sonradan değiştirebilir miyim?"** | *"O derse henüz hiç öğrenci kaydolmadıysa değiştirebilirsiniz. Kayıt açıldıktan sonra geçmiş transkriptlerin tutarlılığı bozulmasın diye `AkademikDepo.DersKaydet` kredi/AKTS güncellemesine izin vermez."* |
+| **"Bu katsayılar ve baraj hangi üniversitenin yönetmeliği?"** | *"Herhangi bir üniversitenin kurallarını uydurup koda gömmedik hocam. Tüm ağırlıklar, baraj, harf eşikleri ve mezuniyet hedefleri `KuralFormu` üzerinden değiştirilebiliyor. Hazır profili de özellikle 'Sunum deneyi (kurmaca)' diye adlandırdık."* |
+| **"Formları Visual Studio Designer ile düzenleyebilir miyiz?"** | *"Evet, her form `.Designer.cs` ve `.cs` şeklinde iki `partial` parçadır. Herhangi bir formu Visual Studio'da çift tıklayınca doğrudan tasarım görünümünde açılıp butonları/renkleri düzenlenebilir."* |
+| **"Docker konteynerini neden ve nasıl kullandınız?"** | *"Windows Forms arayüzü masaüstünde çalışırken, Microsoft SQL Server 2022 veritabanını `compose.yaml` ile izole bir Linux konteynerine aldık. `SunumuBaslat.ps1` tek komutla SQL'i kurar, örnek veriyi yükler, projeyi derler ve uygulamayı başlatır. Böylece proje başka bilgisayara taşındığında veritabanı kurulumuyla uğraşılmaz."* |
