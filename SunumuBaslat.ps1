@@ -1,4 +1,4 @@
-# Windows masaüstü istemcisini derler ve kurmaca SQL verileriyle açar.
+﻿# Windows masaüstü istemcisini derler ve kurmaca SQL verileriyle açar.
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -19,9 +19,20 @@ try {
         docker compose run --rm --no-deps kurulum
         if ($LASTEXITCODE -ne 0) { throw 'SQL şeması veya örnek kayıtlar hazırlanamadı.' }
     } finally { $env:AOBS_DB_PASSWORD = $oncekiParola }
+    $msbuild = $null
     $bulucu = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-    $msbuild = & $bulucu -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\Current\Bin\MSBuild.exe' | Select-Object -First 1
-    if (!$msbuild) { throw 'Visual Studio MSBuild ve .NET Framework 4.7.2 hedefleme paketi gerekli.' }
+    if (Test-Path -LiteralPath $bulucu) {
+        $kurulumlar = & $bulucu -all -prerelease -products '*' -property installationPath
+        foreach ($yol in $kurulumlar) {
+            $aday = Join-Path $yol 'MSBuild\Current\Bin\MSBuild.exe'
+            if (Test-Path -LiteralPath $aday) { $msbuild = $aday; break }
+        }
+    }
+    if (!$msbuild) {
+        $komut = Get-Command msbuild -ErrorAction SilentlyContinue
+        if ($komut) { $msbuild = $komut.Source }
+    }
+    if (!$msbuild) { throw 'Visual Studio (veya Build Tools) MSBuild ile .NET Framework 4.7.2 hedefleme paketi gerekli.' }
     & $msbuild AOBS.sln /p:Configuration=Release /nologo /verbosity:minimal
     if ($LASTEXITCODE -ne 0) { throw 'Windows istemcisi derlenemedi.' }
     $baslat = New-Object Diagnostics.ProcessStartInfo

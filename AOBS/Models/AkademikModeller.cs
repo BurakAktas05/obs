@@ -1,9 +1,10 @@
-﻿// Model nesneleri öğrenci, ders ve sınav bilgilerini ekranlardan bağımsız taşır.
+﻿// Model sınıfları öğrenci, ders, şube ve sınav notu bilgilerini taşır; ekranlardan (Formlardan) bağımsızdır.
 using System;
 using System.Collections.Generic;
 
 namespace AOBS.Models
 {
+    // Öğrenci kartı bilgilerini tutan sınıf.
     public sealed class Ogrenci
     {
         public int Id { get; set; }
@@ -11,9 +12,11 @@ namespace AOBS.Models
         public string AdSoyad { get; set; }
         public string Program { get; set; }
 
+        // Açılır listelerde (ComboBox) sınıf adı yerine "Numara · Ad Soyad" yazsın diye ToString ezilir.
         public override string ToString() => Numara + " · " + AdSoyad;
     }
 
+    // Katalogdaki ders tanımını (kodu, adı, yerel kredisi ve AKTS'si) tutar.
     public sealed class Ders
     {
         public int Id { get; set; }
@@ -25,6 +28,7 @@ namespace AOBS.Models
         public override string ToString() => Kod + " · " + Ad;
     }
 
+    // Bir dersin belirli bir yıl ve dönemde açılmış şubesini temsil eder (ör. 2026 Güz YZ201 A Şubesi).
     public sealed class AcilanDers
     {
         public int Id { get; set; }
@@ -33,6 +37,7 @@ namespace AOBS.Models
         public string Sube { get; set; }
         public string Ders { get; set; }
 
+        // Veritabanında 1, 2, 3 olarak tutulan dönem sayısını Türkçe dönem adına çevirir.
         public static string DonemAdi(int donem)
         {
             if (donem < 1 || donem > 3)
@@ -45,9 +50,10 @@ namespace AOBS.Models
         public override string ToString() => Yil + "–" + (Yil + 1) + " " + DonemAdi(Donem) + " / " + Ders + " / " + Sube;
     }
 
-    // Vize ve Final salt okunur tutulur, 0-100 aralığı nesne oluşturulurken kontrol edilir.
+    // Vize ve Final salt okunur tutulur; 0-100 aralığı kurucu metotta doğrulanmadan nesne oluşturulamaz.
     public sealed class SinavNotlari
     {
+        // "decimal?" (nullable) olması boş bırakılan sınav (null) ile 0 alınan sınavı ayırmak içindir.
         public decimal? Vize { get; }
         public decimal? Final { get; }
 
@@ -59,10 +65,11 @@ namespace AOBS.Models
             Final = final;
         }
 
-        // Bir sınav eksikse nullable aritmetik sonucu da boş bırakır.
+        // Vize veya final boşsa sonuç da otomatik olarak boş (null) döner.
         public decimal? Agirlikli(decimal vizeYuzdesi) => (Vize * vizeYuzdesi + Final * (100 - vizeYuzdesi)) / 100;
     }
 
+    // Bir öğrencinin açılmış bir şubeye yaptığı ders kaydını ve sınav notlarını birlikte tutar.
     public sealed class DersKaydi
     {
         public int Id { get; set; }
@@ -77,9 +84,10 @@ namespace AOBS.Models
         public decimal Kredi { get; set; }
         public decimal Akts { get; set; }
         public SinavNotlari Notlar { get; set; }
+        // Aynı kaydı iki kişi aynı anda düzenlerse çakışmayı yakalamak için veritabanı sürümü tutulur.
         public byte[] Surum { get; set; }
 
-        // Yeni not nesnesi yalnızca kopyaya atanır; asıl transkript aynı sınavı göstermeye devam eder.
+        // Final provası yaparken gerçek kaydı bozmamak için satırın geçici bir kopyasını oluşturur.
         public DersKaydi FinalProvaKopyasi(decimal final)
         {
             var kopya = (DersKaydi)MemberwiseClone();
@@ -88,6 +96,7 @@ namespace AOBS.Models
         }
     }
 
+    // AA, BB gibi bir harf notunun katsayısını ve mutlak/bağıl alt sınırlarını tutar.
     public sealed class HarfBasamagi
     {
         public string Harf { get; set; }
@@ -96,6 +105,7 @@ namespace AOBS.Models
         public decimal Bagil { get; set; }
     }
 
+    // Vize ağırlığı, final barajı, mezuniyet hedefleri ve harf ölçeğini taşıyan kural profili.
     public sealed class KuralProfili
     {
         public string Ad { get; set; }
@@ -110,6 +120,7 @@ namespace AOBS.Models
         public List<HarfBasamagi> Basamaklar { get; set; } = new List<HarfBasamagi>();
     }
 
+    // Bir ders kaydının hesaplandıktan sonraki başarı puanı, harf notu ve hesap gerekçesini taşır.
     public sealed class NotSonucu
     {
         public DersKaydi Kayit { get; set; }

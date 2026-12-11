@@ -55,5 +55,6 @@ SQL Server erişimi olmayan bir ortamda ana ekrandaki **Örnek transkripti incel
 
 ## Diğer Notlar
 
+- **Hiç yazılım bilmeyen arkadaş için sıfırdan Antigravity + Docker kurulumu, ekran açıklamaları ve sunum metni:** [sunum/Arkadas_Icin_Detayli_Sunum_Rehberi.md](sunum/Arkadas_Icin_Detayli_Sunum_Rehberi.md)
 - Ayrıntılı dosya açıklamaları ve hesaplama kuralları için [AOBS-Rehber.md](AOBS-Rehber.md) dosyasına bakabilirsiniz.
-- Kendi bilgisayarınızda kurulum adımları ve sunum sırasında anlatılacak örnek kod parçaları için [sunum/Kurulum_ve_Demo.md](sunum/Kurulum_ve_Demo.md) ve [sunum/Kod_Ornekleri_ve_Sorular.md](sunum/Kod_Ornekleri_ve_Sorular.md) dosyalarını kullanabilirsiniz.
+- Kısa kurulum özeti ve sunum kod parçaları için [sunum/Kurulum_ve_Demo.md](sunum/Kurulum_ve_Demo.md) ve [sunum/Kod_Ornekleri_ve_Sorular.md](sunum/Kod_Ornekleri_ve_Sorular.md) dosyalarını kullanabilirsiniz.
